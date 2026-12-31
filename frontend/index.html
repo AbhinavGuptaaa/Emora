@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f6ff">
+  <title>Emora — Text Emotion Analyzer</title>
+  <meta name="description" content="Explore how a BiGRU model reads six emotions in English text.">
+  <link rel="icon" href="/frontend/emora.svg">
+  <link rel="stylesheet" href="/frontend/style.css">
+  <script>try {document.documentElement.dataset.theme = localStorage.getItem('emora-theme') || 'light'} catch {}</script>
+  <script defer src="/frontend/faces.js"></script>
+  <script defer src="/frontend/script.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1.5 7M12 7v5l3 2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 13.2A9 9 0 0 1 10.8 3.3a9 9 0 1 0 9.9 9.9Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+    <symbol id="paste" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="5" rx="2"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4C9 11 8 12 2 13c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9Zm8-3v6m-3-3h6m-2 13v4m-2-2h4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9a2.8 2.8 0 1 1 4 2.5Q12 12.1 12 13.7m0 3h.01"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  </svg>
+  <header>
+    <a class="brand" href="/" aria-label="Emora home"><img src="/frontend/emora.svg" alt="">Emora</a>
+    <nav aria-label="Tools">
+      <button id="aboutBtn"><svg><use href="#info"/></svg><span>How it works</span></button>
+      <button id="historyBtn"><svg><use href="#clock"/></svg><span>History</span></button>
+      <i></i>
+      <button id="theme" aria-label="Switch to dark mode"><svg><use href="#moon"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <div class="stage">
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="center">
+        <div class="intro">
+          <h1>How does it <em>feel?<svg viewBox="0 0 201 19" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q86 -4 196 10" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></em></h1>
+          <p>Discover the emotions behind your words.</p>
+        </div>
+        <form id="analyzer">
+          <label for="entry" class="sr">English text to analyze</label>
+          <textarea id="entry" maxlength="2000" placeholder="Type or paste your text here..." aria-describedby="counter message" spellcheck="true"></textarea>
+          <div class="toolbar">
+            <button type="button" id="clipboard"><svg><use href="#paste"/></svg>Paste</button>
+            <i></i><span id="counter">0 / 2,000</span>
+            <button type="submit" class="primary" title="Analyze emotion (Ctrl or ⌘ + Enter)"><svg><use href="#spark"/></svg><span>Analyze emotion</span></button>
+          </div>
+        </form>
+        <div id="message" role="status" hidden></div>
+        <section class="examples" aria-label="Example sentences">
+          <p>Try an example</p>
+          <div id="chips"></div>
+        </section>
+        <section id="result" aria-labelledby="resultTitle" tabindex="-1" hidden>
+          <div class="summary">
+            <div id="winner"></div>
+            <div><span id="resultLabel">Top emotion</span><h2 id="resultTitle"></h2></div>
+            <div class="confidence"><strong></strong><span>Confidence</span></div>
+          </div>
+          <div id="bars"></div>
+          <div class="actions"><button id="copyBtn"><svg><use href="#copy"/></svg>Copy result</button><button id="again">New analysis<svg><use href="#arrow"/></svg></button></div>
+        </section>
+        <span class="sr" role="status" id="announcement"></span>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <button id="healthBtn" title="Recheck the model connection"><b></b><span>Checking model…</span></button>
+    <span>Powered by <strong>BiGRU</strong></span>
+  </footer>
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="modalTop"><h2 id="aboutTitle">How it works</h2><button aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
+    <ol>
+      <li><strong>Write a short sentence in English.</strong><p>Choose an example or enter your own text. The model uses the first 50 tokens, so put the important words first.</p></li>
+      <li><strong>Analyze the wording.</strong><p>Your FastAPI server cleans the text and turns it into numbers. A bidirectional GRU reads the sequence in both directions.</p></li>
+      <li><strong>Compare six emotions.</strong><p>The highest score is the model’s best guess. Even neutral or mixed text gets one of the six labels. Confidence describes the model’s prediction, not how strongly someone feels.</p></li>
+    </ol>
+    <p class="note">Text goes to the prediction server when you analyze it. This page keeps the last 10 results in memory until you clear them, reload or close the tab.</p>
+  </dialog>
+  <dialog id="history" aria-labelledby="historyTitle">
+    <div class="modalTop"><h2 id="historyTitle">History</h2><button aria-label="Close" data-close><svg><use href="#close"/></svg></button></div>
+    <p id="historyNote"></p>
+    <div id="records"></div>
+    <button id="clearAll"><svg><use href="#trash"/></svg>Clear history</button>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
