@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+import re
 
 app = FastAPI()
 
@@ -37,3 +38,28 @@ EMOTION_EMOJIS = {
     "fear": "😨",
     "surprise": "😲",
 }
+
+
+
+
+
+
+
+
+
+"""
+2. Preprocess the upcoming text
+Cleans raw text so it matches the format used while training.
+    A. Converting the text to lowercase.
+    B. Removing apostrophes (e.g can't -> cant).
+    C. Removing Special Characters and Punctuation.
+    D. Removing extra spaces 
+"""
+
+
+def preprocess_text(text: str)->str:
+    text = text.lower()
+    text = re.sub(r"'","",text)
+    text = re.sub(r"[^a-z0-9\s]"," ", text)
+    text = re.sub(r"\s+", " ",text).strip()
+    return text
