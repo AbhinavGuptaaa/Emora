@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 import re
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
@@ -63,3 +64,42 @@ def preprocess_text(text: str)->str:
     text = re.sub(r"[^a-z0-9\s]"," ", text)
     text = re.sub(r"\s+", " ",text).strip()
     return text
+
+
+
+
+
+
+
+
+
+"""
+3. Request and Response Schemas                                         (In which format should we take and give the request)
+A. Text Input -> Input schema the text sent by user.                    (How you want to take text in input by user)
+B. Prediciton Response -> Output schema the emotion to predict. -done   (how will be the response)
+C. Health Response (Server health check)                                (Is the server active or not)
+"""
+
+
+class TextInput(BaseModel):
+    text : str = Field(
+        ...,
+        min_length=1,
+        max_length=2000,
+        description="The sentence to analyze",
+        json_schema_extra={"example": "I feel so happy and excited"}
+        )
+
+
+
+class PredictionResponse(BaseModel):
+    text: str
+    predicted_emotion: str
+    confidence : float
+    all_probabilites: dict[str, float]
+
+
+
+class HealthResponse(BaseModel):
+    status: str
+    model_loaded: bool
