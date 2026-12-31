@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 import re
 from pydantic import BaseModel, Field
+from contextlib import asynccontextmanager
+from keras.models import load_model
+import pickle
 
 app = FastAPI()
 
@@ -103,3 +106,30 @@ class PredictionResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
+
+
+
+
+
+
+
+
+
+
+"""
+4. Model Loading and LifeSpan Management
+Load the model and toknizer once the server starts up.
+"""
+dl_model = {} #{1. BiGRU, 2. Tokenizer}-> True , {} -> False
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    print('Loading the model and tokenizer...')
+    dl_model["BiGRU"] = load_model(model_path)                      #BiGRU Model
+    with open(tokenizer_path, 'rb') as file:
+        dl_model["Tokenizer"] = pickle.load(file)                   
+    print('Model are loaded successfully...')   
+
+    yield #Pause, model is laoded and server is running and at this point model will keep waiting for request
+
+    dl_model.clear() #Ek baar server band ho gaya uske baad model ko memory se hata do.
