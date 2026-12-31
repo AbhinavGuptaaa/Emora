@@ -1,9 +1,11 @@
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 import re
 from pydantic import BaseModel, Field
 from contextlib import asynccontextmanager
 from keras.models import load_model
 import pickle
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
@@ -133,3 +135,29 @@ async def lifespan(app: FastAPI):
     yield #Pause, model is laoded and server is running and at this point model will keep waiting for request
 
     dl_model.clear() #Ek baar server band ho gaya uske baad model ko memory se hata do.
+
+
+
+
+
+
+
+
+
+"""
+5. Mount the static files to the FastAPI app
+A. Enable CORS (Cross-Origin Resource Sharing) to allow requests from different origins.
+"""
+app = FastAPI(
+    lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
